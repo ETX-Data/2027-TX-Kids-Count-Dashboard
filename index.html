@@ -590,9 +590,9 @@
       const isLege = currentGeo === 'house' || currentGeo === 'senate';
       const tags = isLege ? `${SHARE_TAGS} #txlege` : SHARE_TAGS;
       const tail = `${tags} ${url}`;
-      const mapLine = 'See how your community compares on the 2026 Texas Kids Count map:';
-      const mapLineShort = 'Explore the 2026 Texas Kids Count map:';
-      if (!ind) return `How are kids doing where you live? Look up any Texas county, legislative district, or school district on the 2026 Texas Kids Count map. ${tail}`;
+      const mapLine = 'See how your community compares on the 2027 Texas Kids Count map:';
+      const mapLineShort = 'Explore the 2027 Texas Kids Count map:';
+      if (!ind) return `How are kids doing where you live? Look up any Texas county, legislative district, or school district on the 2027 Texas Kids Count map. ${tail}`;
 
       const phrase = SHARE_PHRASES[ind.id];
       const tx = benchmarks ? toNum(benchmarks.texas?.[ind.id]) : null;
@@ -623,7 +623,7 @@
         const name = sharePlaceName(selectedFeature.NAME);
         const v = toNum(selectedFeature[ind.id]);
         if (reliability(selectedFeature, ind.id).status !== 'reliable' || v === null || !phrase) {
-          return `How are kids doing in ${name}? Explore data on health, education, and economic security on the 2026 Texas Kids Count map. ${tail}`;
+          return `How are kids doing in ${name}? Explore data on health, education, and economic security on the 2027 Texas Kids Count map. ${tail}`;
         }
         const cmp = compareToTexas(selectedFeature, ind.id);
         const word = phrase.tone === 'neutral' ? 'share' : 'rate';
@@ -643,11 +643,11 @@
         ]);
       }
       // statewide view: lead with the Texas number
-      if (tx === null || !phrase) return `How are kids doing where you live? Look up any Texas county, legislative district, or school district on the 2026 Texas Kids Count map. ${tail}`;
+      if (tx === null || !phrase) return `How are kids doing where you live? Look up any Texas county, legislative district, or school district on the 2027 Texas Kids Count map. ${tail}`;
       return fit([
         { text: fill('Texas', tx) },
         { key: 'closer', text: SHARE_CLOSERS[phrase.tone] },
-        { key: 'map', text: 'How about your community? Find out on the 2026 Texas Kids Count map:' }
+        { key: 'map', text: 'How about your community? Find out on the 2027 Texas Kids Count map:' }
       ]);
     }
     // overwrites edits on purpose so the post always matches the current view
