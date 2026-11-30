@@ -23,8 +23,11 @@
         overflow: visible !important;
         background: #ffffff !important;
       }
-      #map, #headerControls, #profileActions, #sidebarEmpty, #profileSearchNote, #shareFooter {
+      #map, #headerControls, #profileActions, #sidebarEmpty, #profileSearchNote, #shareFooter, #taxSection {
         display: none !important;
+      }
+      #mapSection {
+        height: auto !important;
       }
       header {
         border-bottom: 2px solid #0f766e !important;
@@ -46,18 +49,37 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 h-screen flex flex-col overflow-hidden">
+<body class="bg-slate-50 text-slate-900">
 
-  <!-- Top Navigation & Filter Header (#F8EFE1 theme) -->
-  <header class="bg-[#F8EFE1] border-b border-[#E5D7C3] px-6 py-3 flex flex-wrap items-center justify-between gap-4 z-10 shadow-sm">
-    <div class="flex items-center gap-3.5">
-      <!-- Put your logo at docs/logo.png or change the src URL below -->
-      <img src="./logo.png" alt="Every Texan Logo" class="h-10 w-auto object-contain" onerror="this.style.display='none'" />
-      <div>
-        <span class="text-xs font-bold uppercase tracking-wider text-teal-800">Every Texan • 2026 Kids Count</span>
-        <h1 class="text-lg font-bold text-slate-900">Texas Child Well-Being Interactive Map</h1>
+  <!-- Site banner -->
+  <div id="siteBanner" class="bg-[#F8EFE1] border-b border-[#E5D7C3] px-6 py-3 flex items-center gap-3.5">
+    <!-- Put your logo at docs/logo.png or change the src URL below -->
+    <img src="./logo.png" alt="Every Texan Logo" class="h-10 w-auto object-contain" onerror="this.style.display='none'" />
+    <span class="text-xs font-bold uppercase tracking-wider text-teal-800">Every Texan • 2026 Kids Count</span>
+  </div>
+
+  <!-- Tax data section (placeholder, separate from the map) -->
+  <section id="taxSection" class="bg-white border-b border-[#E5D7C3] px-6 py-10">
+    <div class="max-w-6xl mx-auto">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="text-2xl font-bold text-slate-900">Taxes &amp; Child Well-Being</h2>
+        <span class="text-xs font-semibold uppercase tracking-wider text-teal-800">Coming soon</span>
+      </div>
+      <p class="text-sm text-slate-600 mt-1">Tax data related to child well-being will go here.</p>
+      <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="h-40 border border-dashed border-[#D8C7AE] rounded-lg flex items-center justify-center text-sm text-slate-500">Tax data placeholder</div>
+        <div class="h-40 border border-dashed border-[#D8C7AE] rounded-lg flex items-center justify-center text-sm text-slate-500">Tax data placeholder</div>
+        <div class="h-40 border border-dashed border-[#D8C7AE] rounded-lg flex items-center justify-center text-sm text-slate-500">Tax data placeholder</div>
       </div>
     </div>
+  </section>
+
+  <!-- Map dashboard: fills one screen height -->
+  <section id="mapSection" class="h-screen flex flex-col">
+
+  <!-- Map Filter Header (#F8EFE1 theme) -->
+  <header class="bg-[#F8EFE1] border-b border-[#E5D7C3] px-6 py-3 flex flex-wrap items-center justify-between gap-4 z-10 shadow-sm">
+    <h1 class="text-lg font-bold text-slate-900">Texas Child Well-Being Interactive Map</h1>
 
     <div id="headerControls" class="flex flex-wrap items-center gap-3">
       <!-- Geography Switcher -->
@@ -98,6 +120,7 @@
       </div>
     </div>
   </header>
+
 
   <!-- Main Workspace: Map + Right Scorecard Sidebar -->
   <div class="flex-1 flex overflow-hidden relative">
@@ -217,6 +240,8 @@
       </div>
     </aside>
   </div>
+
+  </section>
 
   <!-- Social share footer -->
   <footer id="shareFooter" class="bg-[#F8EFE1] border-t border-[#E5D7C3] px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 z-10 text-sm">
