@@ -200,9 +200,9 @@
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2.5">Child Race & Ethnicity (Under 18)</h3>
           <!-- Key for the bar marks -->
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-700 mb-2.5">
-            <span class="flex items-center gap-1"><span class="inline-block w-4 h-1.5 rounded-sm bg-teal-700"></span>This area</span>
-            <span class="flex items-center gap-1"><span class="inline-block w-4 h-1.5 rounded-sm bg-teal-700/35"></span>Margin of error</span>
-            <span class="flex items-center gap-1"><span class="inline-block w-0.5 h-3 bg-slate-900"></span>Texas</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-4 h-1.5 rounded-sm bg-[#AE2F54]"></span>This area</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-4 h-1.5 rounded-sm bg-[#AE2F54]/35"></span>Margin of error</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-0.5 h-3 bg-[#002C6F]"></span>Texas</span>
           </div>
           <div id="raceBreakdown" class="space-y-2.5 text-xs"></div>
           <!-- collapsible notes to save space -->
@@ -213,7 +213,7 @@
             </summary>
             <p class="mt-1.5">
             Note: Hispanic or Latino children may be of any race. Except for White (Non-Hispanic), race groups include Hispanic children of that race, so these shares overlap and may add up to more than 100%. AIAN = American Indian and Alaska Native; NHPI = Native Hawaiian and Other Pacific Islander.
-            &plusmn; values are 90% margins of error, calculated from published counts; the lighter band on each bar shows that range, and the black line marks the Texas statewide share. Gray bars are unreliable estimates (CV above 40%, or 0% with a nonzero margin of error).
+            &plusmn; values are 90% margins of error, calculated from published counts; the lighter band on each bar shows that range, and the navy line marks the Texas statewide share. Gray bars are unreliable estimates (CV above 40%, or 0% with a nonzero margin of error).
             Source: U.S. Census Bureau, 2024 American Community Survey (ACS) 5-Year Estimates (Tables B01001B&ndash;I, S0101).
             </p>
           </details>
@@ -429,14 +429,14 @@
       // Fixed vertical jitter (no randomness) so dots don't sit on top of one another and the chart is stable
       pts.forEach((p, i) => {
         if (p.self) return;
-        svg += `<circle cx="${x(p.v)}" cy="${mid + ((i * 37) % 13 - 6) * 2}" r="2.6" fill="#0f766e" fill-opacity="0.22"><title>${esc(p.name)}: ${fmtPct(p.v)}</title></circle>`;
+        svg += `<circle cx="${x(p.v)}" cy="${mid + ((i * 37) % 13 - 6) * 2}" r="2.6" fill="#002C6F" fill-opacity="0.2"><title>${esc(p.name)}: ${fmtPct(p.v)}</title></circle>`;
       });
       const tx = benchmarks ? toNum(benchmarks.texas?.[id]) : null;
       if (tx !== null && tx >= lo && tx <= hi) {
-        svg += `<line x1="${x(tx)}" x2="${x(tx)}" y1="6" y2="${H - 16}" stroke="#0f172a" stroke-width="1.5"><title>Texas: ${fmtPct(tx)}</title></line>`;
+        svg += `<line x1="${x(tx)}" x2="${x(tx)}" y1="6" y2="${H - 16}" stroke="#002C6F" stroke-width="1.5"><title>Texas: ${fmtPct(tx)}</title></line>`;
       }
       if (selfPt) {
-        svg += `<circle cx="${x(selfPt.v)}" cy="${mid}" r="6" fill="#0f766e" stroke="#fff" stroke-width="2"><title>${esc(selfPt.name)}: ${fmtPct(selfPt.v)}</title></circle>`;
+        svg += `<circle cx="${x(selfPt.v)}" cy="${mid}" r="6" fill="#AE2F54" stroke="#fff" stroke-width="2"><title>${esc(selfPt.name)}: ${fmtPct(selfPt.v)}</title></circle>`;
       }
       // Plain-language position: share of other areas with a lower value (ties count half)
       let summary;
@@ -457,7 +457,7 @@
           </div>
           <p class="text-xs font-semibold text-teal-900 mt-0.5">${summary}</p>
           <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto mt-1" role="img" aria-label="${esc(ind.label)} for all ${noun}, with this area highlighted">${svg}</svg>
-          <p class="text-[11px] text-slate-600 mt-1">Each faint dot is one of ${pts.length} ${noun} with a reliable estimate${hidden ? ` (${hidden} not shown)` : ''}; the black line is Texas. Margins of error often overlap, so small differences in position are not meaningful.</p>
+          <p class="text-[11px] text-slate-600 mt-1">Each faint dot is one of ${pts.length} ${noun} with a reliable estimate${hidden ? ` (${hidden} not shown)` : ''}; the navy line is Texas. Margins of error often overlap, so small differences in position are not meaningful.</p>
         </div>`;
     }
 
@@ -467,9 +467,9 @@
       const status = reliability(props, id).status;
       const unreliable = status !== 'reliable';
       const rows = [
-        { label: 'This area', v: unreliable ? null : toNum(props[id]), m: toNum(props[`${id}_moe`]) ?? 0, color: '#0f766e', bold: true },
-        { label: 'Texas', v: toNum(benchmarks.texas?.[id]), m: toNum(benchmarks.texas?.[`${id}_moe`]) ?? 0, color: '#0f172a' },
-        { label: 'U.S.', v: toNum(benchmarks.us?.[id]), m: toNum(benchmarks.us?.[`${id}_moe`]) ?? 0, color: '#64748b' }
+        { label: 'This area', v: unreliable ? null : toNum(props[id]), m: toNum(props[`${id}_moe`]) ?? 0, color: '#AE2F54', bold: true },
+        { label: 'Texas', v: toNum(benchmarks.texas?.[id]), m: toNum(benchmarks.texas?.[`${id}_moe`]) ?? 0, color: '#002C6F' },
+        { label: 'U.S.', v: toNum(benchmarks.us?.[id]), m: toNum(benchmarks.us?.[`${id}_moe`]) ?? 0, color: '#E09A00' }
       ].filter((r, i) => i === 0 || r.v !== null);
       const shown = rows.filter(r => r.v !== null);
       if (shown.length < 2) return '';
@@ -561,7 +561,7 @@
         await setGeography(DEFAULT_GEO, { keepLocation: false });
       } else {
         selectedFeature = null;
-        map.setFilter('poly-highlight', ['==', 'GEOID', '']);
+        for (const l of ['poly-highlight-halo', 'poly-highlight']) map.setFilter(l, ['==', 'GEOID', '']);
         document.getElementById('searchInput').value = '';
         document.getElementById('sidebarEmpty').classList.remove('hidden');
         document.getElementById('sidebarContent').classList.add('hidden');
@@ -834,6 +834,7 @@
         .join('');
 
       if (map.getLayer('poly-highlight')) map.removeLayer('poly-highlight');
+      if (map.getLayer('poly-highlight-halo')) map.removeLayer('poly-highlight-halo');
       if (map.getLayer('poly-fill')) map.removeLayer('poly-fill');
       if (map.getLayer('poly-line')) map.removeLayer('poly-line');
       if (map.getSource('kids-geo')) map.removeSource('kids-geo');
@@ -860,13 +861,23 @@
         }
       });
 
-      // Active selection highlight border layer
+      // selection outline: white halo + dark line so it pops on every palette
+      map.addLayer({
+        id: 'poly-highlight-halo',
+        type: 'line',
+        source: 'kids-geo',
+        paint: {
+          'line-color': '#ffffff',
+          'line-width': 5
+        },
+        filter: ['==', 'GEOID', '']
+      });
       map.addLayer({
         id: 'poly-highlight',
         type: 'line',
         source: 'kids-geo',
         paint: {
-          'line-color': '#0f766e',
+          'line-color': '#0f172a',
           'line-width': 2.5
         },
         filter: ['==', 'GEOID', '']
@@ -879,7 +890,7 @@
     function selectFeature(feature, { zoom = false, note = '' } = {}) {
       selectedFeature = feature.properties;
       document.getElementById('searchInput').value = note ? document.getElementById('searchInput').value : (selectedFeature.NAME || '');
-      map.setFilter('poly-highlight', ['==', 'GEOID', selectedFeature.GEOID || '']);
+      for (const l of ['poly-highlight-halo', 'poly-highlight']) map.setFilter(l, ['==', 'GEOID', selectedFeature.GEOID || '']);
       renderSidebar(selectedFeature);
       const noteEl = document.getElementById('profileSearchNote');
       noteEl.textContent = note;
@@ -1119,7 +1130,7 @@
       const race = RACE_ROWS.map(r => {
         const bad = reliability(props, r.id).status !== 'reliable';
         const v = toNum(props[r.id]) ?? 0, t = toNum(tx[r.id]);
-        return `<tr><td>${esc(r.label.replace(/ children$/, ''))}</td><td class="bar"><div class="track"><div class="fill" style="width:${Math.min(100, v)}%;background:${bad ? UNRELIABLE_COLOR : '#0f766e'}"></div>${t !== null ? `<div class="tx" style="left:${Math.min(100, t)}%"></div>` : ''}</div></td><td class="num">${bad ? '<span class="na">Unreliable</span>' : `<b>${fmtPct(v)}</b>`}</td><td class="num">${fmtPct(t)}</td></tr>`;
+        return `<tr><td>${esc(r.label.replace(/ children$/, ''))}</td><td class="bar"><div class="track"><div class="fill" style="width:${Math.min(100, v)}%;background:${bad ? UNRELIABLE_COLOR : '#AE2F54'}"></div>${t !== null ? `<div class="tx" style="left:${Math.min(100, t)}%"></div>` : ''}</div></td><td class="num">${bad ? '<span class="na">Unreliable</span>' : `<b>${fmtPct(v)}</b>`}</td><td class="num">${fmtPct(t)}</td></tr>`;
       }).join('');
       const age = AGE_ROWS.map(a => {
         const bad = reliability(props, a.id).status !== 'reliable';
@@ -1171,7 +1182,7 @@
   td.bar { width: 34%; }
   .track { position: relative; height: 7px; background: #F3EADC; border-radius: 2px; }
   .fill { position: absolute; inset: 0 auto 0 0; border-radius: 2px; }
-  .tx { position: absolute; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: #0f172a; }
+  .tx { position: absolute; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: #002C6F; }
   .notes { margin-top: 8px; font-size: 6.8pt; color: #475569; line-height: 1.35; }
   footer { margin-top: 8px; padding-top: 5px; border-top: 2px solid #0f766e; display: flex; justify-content: space-between; gap: 10px; font-size: 7.5pt; color: #334155; }
   footer a { color: #115e59; word-break: break-all; }
@@ -1213,7 +1224,7 @@
 
   <div class="notes">
     &plusmn; values are 90% margins of error (ACS only). For ACS indicators, Higher/Lower means the difference from Texas is statistically significant at the 90% level; Similar means it is not. Other sources publish no margins of error, so Higher/Lower shows direction only.
-    Estimates with a coefficient of variation above ${CV_UNRELIABLE}% are not shown. Hispanic or Latino children may be of any race, so race shares can total more than 100%; the black line on each bar marks Texas. AIAN = American Indian and Alaska Native; NHPI = Native Hawaiian and Other Pacific Islander.
+    Estimates with a coefficient of variation above ${CV_UNRELIABLE}% are not shown. Hispanic or Latino children may be of any race, so race shares can total more than 100%; the navy line on each bar marks Texas. AIAN = American Indian and Alaska Native; NHPI = Native Hawaiian and Other Pacific Islander.
     ${footnotes.map((t, i) => `<br><sup>${i + 1}</sup> ${esc(t)}`).join('')}
     <br><b>Sources:</b> ${sources.map(esc).join('; ')}.
   </div>
@@ -1328,16 +1339,16 @@
             </span>
           </div>
           <div class="relative w-full bg-[#E5D7C3]/70 h-1.5 rounded">
-            <div class="absolute inset-y-0 left-0 h-full rounded-l" style="width:${clamp(pct)}%;background:${unreliable ? UNRELIABLE_COLOR : '#0f766e'}"></div>
-            <div class="absolute inset-y-0 h-full" style="left:${lo}%;width:${hi - lo}%;background:${unreliable ? UNRELIABLE_COLOR : '#0f766e'};opacity:0.35"></div>
-            ${tx !== null ? `<div class="absolute -top-1 -bottom-1 w-0.5 bg-slate-900" style="left:calc(${clamp(tx)}% - 1px)" title="Texas: ${fmtPct(tx)}"></div>` : ''}
+            <div class="absolute inset-y-0 left-0 h-full rounded-l" style="width:${clamp(pct)}%;background:${unreliable ? UNRELIABLE_COLOR : '#AE2F54'}"></div>
+            <div class="absolute inset-y-0 h-full" style="left:${lo}%;width:${hi - lo}%;background:${unreliable ? UNRELIABLE_COLOR : '#AE2F54'};opacity:0.35"></div>
+            ${tx !== null ? `<div class="absolute -top-1 -bottom-1 w-0.5 bg-[#002C6F]" style="left:calc(${clamp(tx)}% - 1px)" title="Texas: ${fmtPct(tx)}"></div>` : ''}
           </div>
-          ${tx !== null ? `<div class="flex items-center justify-end gap-1 text-xs text-slate-600 mt-1"><span class="inline-block w-0.5 h-2.5 bg-slate-900"></span>Texas ${fmtPct(tx)}</div>` : ''}
+          ${tx !== null ? `<div class="flex items-center justify-end gap-1 text-xs text-slate-600 mt-1"><span class="inline-block w-0.5 h-2.5 bg-[#002C6F]"></span>Texas ${fmtPct(tx)}</div>` : ''}
         </div>`;
       }).join('');
 
       // Age-group pie chart (slices drawn from shares normalized to sum to 100%, so rounding never leaves a gap)
-      const ageColors = ['#134e4a', '#0f766e', '#2dd4bf', '#99f6e4'];
+      const ageColors = ['#002C6F', '#AE2F54', '#F0A800', '#65AB9E']; // navy, berry, gold, sage from the data book
       const ages = AGE_ROWS.map((a, i) => ({ ...a, label: a.label.replace('Children ', '').replace(/^u/, 'U'), color: ageColors[i] }));
       // Only show the pie when every slice is reliable (same CV rule as the map), so no slice is missing or suppressed
       const ageSuppressed = ages.some(a => reliability(props, a.id).status !== 'reliable');
