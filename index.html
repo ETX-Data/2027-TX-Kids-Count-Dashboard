@@ -205,11 +205,18 @@
             <span class="flex items-center gap-1"><span class="inline-block w-0.5 h-3 bg-slate-900"></span>Texas</span>
           </div>
           <div id="raceBreakdown" class="space-y-2.5 text-xs"></div>
-          <p class="text-xs text-slate-600 mt-2 pt-1.5 border-t border-[#E5D7C3]">
-            Note: Hispanic or Latino children may be of any race. Except for White (Non-Hispanic), race groups include Hispanic children of that race, so these shares overlap and may add up to more than 100%.
+          <!-- collapsible notes to save space -->
+          <details class="group text-xs text-slate-600 mt-2 pt-1.5 border-t border-[#E5D7C3]">
+            <summary class="inline-flex items-center gap-1 cursor-pointer select-none text-teal-800 font-semibold hover:underline list-none [&::-webkit-details-marker]:hidden">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+              <span class="group-open:hidden">About this data</span><span class="hidden group-open:inline">Hide notes</span>
+            </summary>
+            <p class="mt-1.5">
+            Note: Hispanic or Latino children may be of any race. Except for White (Non-Hispanic), race groups include Hispanic children of that race, so these shares overlap and may add up to more than 100%. AIAN = American Indian and Alaska Native; NHPI = Native Hawaiian and Other Pacific Islander.
             &plusmn; values are 90% margins of error, calculated from published counts; the lighter band on each bar shows that range, and the black line marks the Texas statewide share. Gray bars are unreliable estimates (CV above 40%, or 0% with a nonzero margin of error).
             Source: U.S. Census Bureau, 2024 American Community Survey (ACS) 5-Year Estimates (Tables B01001B&ndash;I, S0101).
-          </p>
+            </p>
+          </details>
         </div>
 
         <!-- Age Group Breakdown (pie chart) -->
@@ -222,10 +229,16 @@
             <svg id="agePie" viewBox="-1 -1 2 2" class="w-28 h-28 shrink-0 -rotate-90" role="img" aria-label="Children by age group"></svg>
             <div id="ageLegend" class="flex-1 space-y-1.5 text-xs"></div>
           </div>
-          <p class="text-xs text-slate-600 mt-2 pt-1.5 border-t border-[#E5D7C3]">
+          <details class="group text-xs text-slate-600 mt-2 pt-1.5 border-t border-[#E5D7C3]">
+            <summary class="inline-flex items-center gap-1 cursor-pointer select-none text-teal-800 font-semibold hover:underline list-none [&::-webkit-details-marker]:hidden">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+              <span class="group-open:hidden">About this data</span><span class="hidden group-open:inline">Hide notes</span>
+            </summary>
+            <p class="mt-1.5">
             Share of all children under 18. &plusmn; values are 90% margins of error.
             Source: U.S. Census Bureau, 2024 American Community Survey (ACS) 5-Year Estimates (Table S0101).
-          </p>
+            </p>
+          </details>
         </div>
         </section>
 
@@ -233,13 +246,21 @@
         <div>
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2.5">All Core Indicators</h3>
           <div id="allIndicatorsList" class="divide-y divide-[#E5D7C3] text-xs"></div>
-          <p class="text-xs text-slate-600 mt-2 pt-1.5 border-t border-[#E5D7C3]">
+          <!-- show-more toggle; only first few indicators show by default -->
+          <button id="toggleAllInd" type="button" class="hidden mt-1 text-xs font-semibold text-teal-800 hover:underline"></button>
+          <details class="group text-xs text-slate-600 mt-2 pt-1.5 border-t border-[#E5D7C3]">
+            <summary class="inline-flex items-center gap-1 cursor-pointer select-none text-teal-800 font-semibold hover:underline list-none [&::-webkit-details-marker]:hidden">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+              <span class="group-open:hidden">About this data</span><span class="hidden group-open:inline">Hide notes</span>
+            </summary>
+          <p class="mt-1.5">
             Note: &plusmn; values are 90% margins of error, in percentage points (ACS indicators only; the other sources publish none). They are published by the Census Bureau where available; otherwise they are calculated from published counts using Census Bureau formulas.
             Unreliable estimates are not shown and appear gray on the map: their coefficient of variation (CV, the standard error divided by the estimate) is above 40%, or the estimate is 0% with a nonzero margin of error. This is common in small counties and school districts.
           </p>
-          <p class="text-xs text-slate-600 mt-1.5">
+          <p class="mt-1.5">
             Texas and U.S. values are from the same sources unless noted. For ACS indicators, &#9650; higher or &#9660; lower than Texas means the difference is statistically significant at the 90% confidence level (the difference is larger than the combined margins of error, per Census Bureau guidance); &asymp; means it is not. For other sources, which publish no margins of error, &#9650; and &#9660; show only whether the value is above or below Texas.
           </p>
+          </details>
         </div>
       </div>
     </aside>
@@ -1192,7 +1213,7 @@
 
   <div class="notes">
     &plusmn; values are 90% margins of error (ACS only). For ACS indicators, Higher/Lower means the difference from Texas is statistically significant at the 90% level; Similar means it is not. Other sources publish no margins of error, so Higher/Lower shows direction only.
-    Estimates with a coefficient of variation above ${CV_UNRELIABLE}% are not shown. Hispanic or Latino children may be of any race, so race shares can total more than 100%; the black line on each bar marks Texas.
+    Estimates with a coefficient of variation above ${CV_UNRELIABLE}% are not shown. Hispanic or Latino children may be of any race, so race shares can total more than 100%; the black line on each bar marks Texas. AIAN = American Indian and Alaska Native; NHPI = Native Hawaiian and Other Pacific Islander.
     ${footnotes.map((t, i) => `<br><sup>${i + 1}</sup> ${esc(t)}`).join('')}
     <br><b>Sources:</b> ${sources.map(esc).join('; ')}.
   </div>
@@ -1346,14 +1367,14 @@
         </div>`;
       }).join('');
 
-      document.getElementById('allIndicatorsList').innerHTML = availableIndicators().map(ind => {
+      document.getElementById('allIndicatorsList').innerHTML = availableIndicators().map((ind, i) => {
         const status = reliability(props, ind.id).status;
         const value = status !== 'reliable'
           ? `<span class="text-xs font-semibold text-slate-600">${esc(status === 'missing' ? missingNote(ind) : unreliableNote(ind))}</span>`
           : `<span class="font-bold text-slate-900">${fmtPct(props[ind.id])}</span>
              <span class="text-xs text-slate-600 ml-0.5">${fmtMoe(props, ind.id)}</span>`;
         return `
-        <div class="py-2">
+        <div class="py-2${i >= IND_PREVIEW ? ' ind-extra' : ''}">
           <div class="flex justify-between items-center">
             <span class="text-slate-700 pr-2">${ind.label}</span>
             <span class="whitespace-nowrap">${value}</span>
@@ -1363,7 +1384,21 @@
         </div>
       `;
       }).join('');
+      applyIndToggle();
     }
+
+    // collapse core indicators to the first few; remember choice across areas
+    const IND_PREVIEW = 3;
+    let showAllInd = false;
+    function applyIndToggle() {
+      const extras = document.querySelectorAll('#allIndicatorsList .ind-extra');
+      extras.forEach(el => el.classList.toggle('hidden', !showAllInd));
+      const btn = document.getElementById('toggleAllInd');
+      btn.classList.toggle('hidden', extras.length === 0);
+      btn.setAttribute('aria-expanded', showAllInd);
+      btn.textContent = showAllInd ? 'Show fewer ▲' : `Show all ${extras.length + IND_PREVIEW} indicators ▼`;
+    }
+    document.getElementById('toggleAllInd').addEventListener('click', () => { showAllInd = !showAllInd; applyIndToggle(); });
 
     initDashboard();
   </script>
