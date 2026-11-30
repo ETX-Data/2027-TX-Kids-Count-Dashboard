@@ -172,6 +172,10 @@
                     class="bg-white hover:bg-teal-50 text-teal-800 border border-[#D8C7AE] rounded-md px-2.5 py-1.5 text-xs font-semibold shadow-sm transition">
               This Area (CSV)
             </button>
+            <button id="onePagerBtn" type="button" title="Open a one-page fact sheet for this area to print or save as PDF"
+                    class="bg-teal-800 hover:bg-teal-900 text-white border border-teal-900 rounded-md px-2.5 py-1.5 text-xs font-semibold shadow-sm transition">
+              One-Pager (PDF)
+            </button>
           </div>
         </div>
 
@@ -639,6 +643,9 @@
       document.getElementById('csvPlaceBtn').addEventListener('click', () => {
         if (selectedFeature) downloadCSV([selectedFeature], `${slugify(shortName(selectedFeature.NAME))}`);
       });
+      document.getElementById('onePagerBtn').addEventListener('click', () => {
+        if (selectedFeature) openOnePager(selectedFeature);
+      });
       document.getElementById('csvAllBtn').addEventListener('click', () => {
         if (currentGeoJSON) downloadCSV(currentGeoJSON.features.map(f => f.properties), `all-${currentGeo}`);
       });
@@ -994,6 +1001,225 @@
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    // ---- One-pager: printable fact sheet for the selected area ----
+    const ONE_PAGER_LABELS = { counties: ['Texas County', 'County'], house: ['Texas House', 'District'], senate: ['Texas Senate', 'District'], schools: ['School District', 'District'] };
+    const HEADLINE_IDS = ['pct_pov', 'pct_nohcov', 'pct_mcaid'];
+
+    // svg path for a feature, projected into a box
+    function geoPath(f, proj) {
+      const g = f.geometry;
+      if (!g) return '';
+      const polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
+      let d = '';
+      polys.forEach(rings => rings.forEach(ring => {
+        let last = null;
+        ring.forEach(([lon, lat], i) => {
+          const [x, y] = proj(lon, lat);
+          // skip points under ~0.6px apart to keep the svg small
+          if (last && i < ring.length - 1 && Math.abs(x - last[0]) + Math.abs(y - last[1]) < 0.6) return;
+          d += `${last ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
+          last = [x, y];
+        });
+        d += 'Z';
+      }));
+      return d;
+    }
+    // map svg fit to a bbox; selected district in teal, others light
+    function mapSVG(feats, selfId, bbox, W, H, { pad = 6, stroke = 0.6 } = {}) {
+      const k = Math.cos((bbox[1] + bbox[3]) / 2 * Math.PI / 180);
+      const bw = (bbox[2] - bbox[0]) * k, bh = bbox[3] - bbox[1];
+      const s = Math.min((W - pad * 2) / bw, (H - pad * 2) / bh);
+      const ox = (W - bw * s) / 2, oy = (H - bh * s) / 2;
+      const proj = (lon, lat) => [ox + (lon - bbox[0]) * k * s, oy + (bbox[3] - lat) * s];
+      const near = (b) => !(b[2] < bbox[0] || b[0] > bbox[2] || b[3] < bbox[1] || b[1] > bbox[3]);
+      let out = '';
+      feats.filter(f => f.properties.GEOID !== selfId && near(f.bbox)).forEach(f => {
+        out += `<path d="${geoPath(f, proj)}" fill="#F3EADC" stroke="#B8A88F" stroke-width="${stroke}" stroke-linejoin="round"/>`;
+      });
+      const self = feats.find(f => f.properties.GEOID === selfId);
+      if (self) out += `<path d="${geoPath(self, proj)}" fill="#0f766e" fill-opacity="0.85" stroke="#134e4a" stroke-width="${stroke * 2}" stroke-linejoin="round"/>`;
+      return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block"><rect width="${W}" height="${H}" fill="#fff"/><clipPath id="c${W}"><rect width="${W}" height="${H}"/></clipPath><g clip-path="url(#c${W})">${out}</g></svg>`;
+    }
+
+    function openOnePager(props) {
+      const w = window.open('', '_blank');
+      if (!w) { alert('Please allow pop-ups to open the one-pager.'); return; }
+      writeHash();
+      const feats = currentGeoJSON.features;
+      const self = feats.find(f => f.properties.GEOID === props.GEOID);
+      const title = shortName(props.NAME).replace(/ \(\d{4}\)$/, '');
+      const [chamber, col] = ONE_PAGER_LABELS[currentGeo] || ['', 'This area'];
+      const tx = benchmarks?.texas || {}, us = benchmarks?.us || {};
+
+      // maps: district zoom w/ neighbors + statewide locator
+      const stateBox = feats.reduce((b, f) => [Math.min(b[0], f.bbox[0]), Math.min(b[1], f.bbox[1]), Math.max(b[2], f.bbox[2]), Math.max(b[3], f.bbox[3])], [Infinity, Infinity, -Infinity, -Infinity]);
+      let zb = self ? [...self.bbox] : stateBox;
+      const padX = (zb[2] - zb[0]) * 0.15 || 0.05, padY = (zb[3] - zb[1]) * 0.15 || 0.05;
+      zb = [zb[0] - padX, zb[1] - padY, zb[2] + padX, zb[3] + padY];
+      const zoomMap = mapSVG(feats, props.GEOID, zb, 300, 180, { stroke: 0.7 });
+      const stateMap = mapSVG(feats, props.GEOID, stateBox, 120, 115, { pad: 3, stroke: 0.25 });
+
+      // value cell, honoring reliability rules; non-default reasons become numbered footnotes
+      const footnotes = [];
+      const fn = (text) => {
+        let i = footnotes.indexOf(text);
+        if (i < 0) { footnotes.push(text); i = footnotes.length - 1; }
+        return `<sup>${i + 1}</sup>`;
+      };
+      const valCell = (ind) => {
+        const st = reliability(props, ind.id).status;
+        if (st === 'missing') return `<span class="na">No data${fn(missingNote(ind))}</span>`;
+        if (st === 'unreliable') return `<span class="na">Unreliable${ind.unreliable_note ? fn(ind.unreliable_note) : ''}</span>`;
+        const m = fmtMoe(props, ind.id);
+        return `<b>${fmtPct(props[ind.id])}</b>${m ? ` <span class="moe">${m}</span>` : ''}`;
+      };
+      const cmpCell = (id) => {
+        const c = compareToTexas(props, id);
+        return c ? `<span class="cmp cmp-${c}">${COMPARE_BADGE[c].icon} ${({ higher: 'Higher', lower: 'Lower', similar: 'Similar', same: 'Same' })[c]}</span>` : '';
+      };
+
+      // headline tiles
+      const tiles = [
+        `<div class="tile"><div class="tv">${fmtInt(props.kids_u18)}</div><div class="tl">children under 18</div><div class="tt">${fmtPct(props.pct_u18)} of residents · Texas ${fmtPct(tx.pct_u18)}</div></div>`
+      ].concat(HEADLINE_IDS.map(id => indicators.find(i => i.id === id)).filter(Boolean).filter(i => availableIndicators().includes(i)).map(ind => {
+        const ok = reliability(props, ind.id).status === 'reliable';
+        return `<div class="tile"><div class="tv">${ok ? fmtPct(props[ind.id]) : '—'}</div><div class="tl">${esc(ind.label)}</div><div class="tt">Texas ${fmtPct(tx[ind.id])} · U.S. ${fmtPct(us[ind.id])}</div></div>`;
+      })).join('');
+
+      // indicator table grouped by category
+      const avail = availableIndicators().filter(i => i.id !== 'pct_u18');
+      const cats = [...new Set(avail.map(i => i.category || 'Other'))];
+      const rows = cats.map(cat => `<tr class="cat"><td colspan="5">${esc(cat)}</td></tr>` + avail.filter(i => (i.category || 'Other') === cat).map(ind => `
+        <tr><td>${esc(ind.label)}</td><td class="num">${valCell(ind)}</td><td class="num">${fmtPct(tx[ind.id])}</td><td class="num">${toNum(us[ind.id]) !== null ? fmtPct(us[ind.id]) : '—'}</td><td>${cmpCell(ind.id)}</td></tr>`).join('')).join('');
+
+      // demographics
+      const race = RACE_ROWS.map(r => {
+        const bad = reliability(props, r.id).status !== 'reliable';
+        const v = toNum(props[r.id]) ?? 0, t = toNum(tx[r.id]);
+        return `<tr><td>${esc(r.label.replace(/ children$/, ''))}</td><td class="bar"><div class="track"><div class="fill" style="width:${Math.min(100, v)}%;background:${bad ? UNRELIABLE_COLOR : '#0f766e'}"></div>${t !== null ? `<div class="tx" style="left:${Math.min(100, t)}%"></div>` : ''}</div></td><td class="num">${bad ? '<span class="na">Unreliable</span>' : `<b>${fmtPct(v)}</b>`}</td><td class="num">${fmtPct(t)}</td></tr>`;
+      }).join('');
+      const age = AGE_ROWS.map(a => {
+        const bad = reliability(props, a.id).status !== 'reliable';
+        return `<tr><td>${esc(a.label.replace('Children ', '').replace(/^u/, 'U'))}</td><td class="num">${bad ? '<span class="na">Unreliable</span>' : `<b>${fmtPct(props[a.id])}</b> <span class="moe">${fmtMoe(props, a.id)}</span>`}</td><td class="num">${fmtPct(tx[a.id])}</td></tr>`;
+      }).join('');
+
+      const sources = [...new Set(avail.map(i => String(i.source || '').replace(/\s*\(Tables?[^)]*\)/g, '').replace(/\.$/, '').trim()).filter(Boolean))];
+      const logo = new URL('./logo.png', location.href).href;
+      const link = location.href;
+
+      const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>${esc(title)} – 2026 Texas Kids Count One-Pager</title>
+<style>
+  @page { size: letter; margin: 0.4in; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font: 8.5pt/1.25 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #0f172a; background: #e2e8f0; }
+  .page { width: 7.7in; margin: 0.3in auto; background: #fff; padding: 0.3in; box-shadow: 0 2px 12px rgba(0,0,0,.15); }
+  .bar-top { position: sticky; top: 0; background: #134e4a; color: #fff; padding: 8px 16px; display: flex; gap: 12px; align-items: center; justify-content: center; font-size: 10pt; }
+  .bar-top button { background: #fff; color: #134e4a; border: 0; border-radius: 6px; padding: 6px 14px; font-weight: 700; cursor: pointer; }
+  header { display: flex; align-items: center; gap: 12px; background: #F8EFE1; border-bottom: 3px solid #0f766e; padding: 8px 12px; }
+  header img { height: 38px; }
+  .kicker { font-size: 7.5pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #115e59; }
+  h1 { margin: 1px 0 0; font-size: 18pt; line-height: 1.1; }
+  .sub { color: #475569; font-size: 8.5pt; }
+  .top { display: grid; grid-template-columns: 1fr 3.1in; gap: 12px; margin-top: 10px; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .tile { border: 1px solid #E5D7C3; border-radius: 6px; padding: 5px 8px; background: #fffdf8; }
+  .tv { font-size: 16pt; font-weight: 800; color: #115e59; line-height: 1.1; }
+  .tl { font-weight: 600; font-size: 8pt; }
+  .tt { color: #64748b; font-size: 7.5pt; }
+  .maps { position: relative; border: 1px solid #E5D7C3; border-radius: 6px; overflow: hidden; }
+  .locator { position: absolute; right: 4px; bottom: 4px; width: 0.95in; border: 1px solid #E5D7C3; background: #fff; }
+  h2 { font-size: 9pt; text-transform: uppercase; letter-spacing: .06em; color: #134e4a; border-bottom: 2px solid #0f766e; padding-bottom: 2px; margin: 8px 0 3px; }
+  table { width: 100%; border-collapse: collapse; }
+  table.ind { table-layout: fixed; }
+  sup { font-size: 6pt; line-height: 0; }
+  /* tighter rows when there are lots of indicators (counties, school districts) */
+  .dense table.ind td { padding: 0.5px 4px; font-size: 8pt; line-height: 1.15; }
+  .dense .notes { font-size: 6.4pt; line-height: 1.25; }
+  .dense h2 { margin: 6px 0 2px; }
+  .dense .top { margin-top: 7px; }
+  th { text-align: left; font-size: 7.5pt; color: #475569; font-weight: 600; border-bottom: 1px solid #cbd5e1; padding: 2px 4px; }
+  td { padding: 1.5px 4px; border-bottom: 1px solid #f1e8da; vertical-align: middle; }
+  th.num, td.num { text-align: right; white-space: nowrap; }
+  tr.cat td { background: #F8EFE1; font-weight: 700; font-size: 7.5pt; text-transform: uppercase; letter-spacing: .05em; color: #334155; padding-top: 3px; }
+  .moe { color: #64748b; font-size: 7.5pt; }
+  .na { color: #64748b; font-style: italic; font-size: 7.5pt; }
+  .cmp { font-size: 7.5pt; font-weight: 600; white-space: nowrap; color: #334155; }
+  .demo { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; }
+  td.bar { width: 34%; }
+  .track { position: relative; height: 7px; background: #F3EADC; border-radius: 2px; }
+  .fill { position: absolute; inset: 0 auto 0 0; border-radius: 2px; }
+  .tx { position: absolute; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: #0f172a; }
+  .notes { margin-top: 8px; font-size: 6.8pt; color: #475569; line-height: 1.35; }
+  footer { margin-top: 8px; padding-top: 5px; border-top: 2px solid #0f766e; display: flex; justify-content: space-between; gap: 10px; font-size: 7.5pt; color: #334155; }
+  footer a { color: #115e59; word-break: break-all; }
+  body.measure .page { width: 7.7in; margin: 0; padding: 0; box-shadow: none; }
+  @media print { body { background: #fff; } .bar-top { display: none; } .page { margin: 0; padding: 0; box-shadow: none; zoom: var(--fit, 1); width: calc(7.7in / var(--fit, 1)); } }
+</style></head><body>
+<div class="bar-top">One-page fact sheet for ${esc(title)} <button onclick="window.print()">Print / Save as PDF</button></div>
+<div class="page${avail.length > 17 ? ' dense' : ''}">
+  <header>
+    <img src="${esc(logo)}" alt="Every Texan" onerror="this.style.display='none'">
+    <div>
+      <div class="kicker">Every Texan · 2026 Texas Kids Count · ${chamber}</div>
+      <h1>${esc(title)}</h1>
+      <div class="sub">Child well-being at a glance</div>
+    </div>
+  </header>
+
+  <div class="top">
+    <div class="tiles">${tiles}</div>
+    <div class="maps">${zoomMap}<div class="locator">${stateMap}</div></div>
+  </div>
+
+  <h2>Child well-being indicators</h2>
+  <table class="ind"><colgroup><col><col style="width:1.15in"><col style="width:0.6in"><col style="width:0.6in"><col style="width:0.8in"></colgroup>
+    <thead><tr><th>Indicator</th><th class="num">${col}</th><th class="num">Texas</th><th class="num">U.S.</th><th>vs. Texas</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>
+
+  <div class="demo">
+    <div>
+      <h2>Child race &amp; ethnicity</h2>
+      <table><thead><tr><th>Group</th><th></th><th class="num">${col}</th><th class="num">Texas</th></tr></thead><tbody>${race}</tbody></table>
+    </div>
+    <div>
+      <h2>Children by age</h2>
+      <table><thead><tr><th>Age</th><th class="num">${col}</th><th class="num">Texas</th></tr></thead><tbody>${age}</tbody></table>
+    </div>
+  </div>
+
+  <div class="notes">
+    &plusmn; values are 90% margins of error (ACS only). For ACS indicators, Higher/Lower means the difference from Texas is statistically significant at the 90% level; Similar means it is not. Other sources publish no margins of error, so Higher/Lower shows direction only.
+    Estimates with a coefficient of variation above ${CV_UNRELIABLE}% are not shown. Hispanic or Latino children may be of any race, so race shares can total more than 100%; the black line on each bar marks Texas.
+    ${footnotes.map((t, i) => `<br><sup>${i + 1}</sup> ${esc(t)}`).join('')}
+    <br><b>Sources:</b> ${sources.map(esc).join('; ')}.
+  </div>
+
+  <footer>
+    <div><b>Explore the interactive map:</b> <a href="${esc(link)}">${esc(link)}</a></div>
+    <div style="white-space:nowrap"><b>#TXKidsCount</b> · <b>#KidsCount</b></div>
+  </footer>
+</div>
+</body></html>`;
+
+      w.document.open();
+      w.document.write(html);
+      w.document.close();
+      // shrink to one page if needed, then open print dialog once the logo is in
+      const fit = () => {
+        const d = w.document, p = d.querySelector('.page');
+        if (!p) return;
+        d.body.classList.add('measure');
+        const h = p.scrollHeight, max = 10.1 * 96;
+        d.body.classList.remove('measure');
+        d.documentElement.style.setProperty('--fit', h > max ? (max / h).toFixed(3) : '1');
+      };
+      fit();
+      const go = () => { fit(); w.focus(); w.print(); };
+      const img = w.document.querySelector('header img');
+      if (img && !img.complete) { img.onload = img.onerror = go; } else setTimeout(go, 250);
     }
 
     function updateChoropleth() {
